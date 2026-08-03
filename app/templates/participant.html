@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Private Council · {{ view.participant.display_name }}{% endblock %}
+{% block content %}
+<section class="page-heading split-heading"><div><p class="eyebrow">Your private space</p><h1>{{ view.participant.display_name }}</h1><p class="muted">{{ view.room.question }} · {{ view.room.dates.start if view.room.dates else '' }}{% if view.room.dates %} — {{ view.room.dates.end }}{% endif %}</p></div><span class="status status-{{ view.room.status }}">{{ view.room.status }}</span></section>
+{% if error %}<div class="notice error"><strong>这一步没有完成</strong><p>{{ error }}</p></div>{% endif %}
+{% if chat_response %}<div class="notice"><strong>你的私人协商伙伴</strong><p>{{ chat_response }}</p></div>{% endif %}
+<section class="grid-two">
+  <div class="card">
+    <div class="section-head"><div><p class="eyebrow">Private contract</p><h2>你的偏好合同</h2></div><span class="consent-pill">{% if view.participant.contract_confirmed %}已确认{% else %}待确认{% endif %}</span></div>
+    <p class="muted">这是属于你的私密数据。你可以直接编辑结构化 JSON；Agent 不能自动放宽硬约束，也不能代替你 Consent。</p>
+    <form method="post" action="/ui/rooms/{{ view.room.id }}/participants/{{ view.participant.id }}/contract" class="stack-form"><textarea name="contract_json" class="code-editor" spellcheck="false">{{ view.participant.contract | tojson(indent=2) }}</textarea><button class="secondary" type="submit">保存合同</button></form>
+    {% if not view.participant.contract_confirmed %}<form method="post" action="/ui/rooms/{{ view.room.id }}/participants/{{ view.participant.id }}/contract/confirm" class="inline-form"><button type="submit">确认这份合同 <span>→</span></button></form>{% endif %}
+  </div>
+  <div class="card">
+    <p class="eyebrow">Private conversation</p><h2>先把真实情况说清楚</h2>
+    <p class="muted">这段交流只会进入你绑定的私人 Agent。房间计算不会读取原始聊天正文。</p>
+    <form method="post" action="/ui/rooms/{{ view.room.id }}/participants/{{ view.participant.id }}/chat" class="stack-form"><textarea name="message" placeholder="例如：我不方便公开预算，但不希望总成本超过自己的承受范围……" maxlength="4000"></textarea><button class="secondary" type="submit">发送给我的私人 Agent</button></form>
+  </div>
+</section>
+<section class="card result-card"><div class="section-head"><div><p class="eyebrow">Your evaluation</p><h2>你看到的个人评价</h2></div><span class="muted">仅你可见</span></div>{% if view.participant.evaluations %}{% for evaluation in view.participant.evaluations %}<div class="private-evaluation"><div><strong>{{ evaluation.candidate_id }}</strong><span class="tier tier-{{ evaluation.tier }}">{{ evaluation.tier }}</span></div><p>{% if evaluation.tier == 'reject' %}你的 Agent 标记为不可接受。{% else %}你的 Agent 认为这个方案可以继续考虑。{% endif %}{% if evaluation.public_conditions %}公开取舍：{{ evaluation.public_conditions | join('；') }}{% endif %}</p>{% if evaluation.tier == 'reject' and not evaluation.rejection_confirmed %}<form method="post" action="/ui/rooms/{{ view.room.id }}/participants/{{ view.participant.id }}/review" class="inline-form"><input type="hidden" name="candidate_id" value="{{ evaluation.candidate_id }}"><button class="secondary" type="submit">确认这个不可接受判断</button></form>{% elif evaluation.tier == 'reject' %}<small class="muted">你已确认；它会影响可行性。</small>{% endif %}</div>{% endfor %}{% else %}<p class="muted">等组织者发起完整批量评价后，这里只会出现你的个人结果。</p>{% endif %}</section>
+<section class="card result-card">
+  <div class="section-head"><div><p class="eyebrow">Final consent</p><h2>公共结果与最后一步</h2></div><span class="muted">{{ view.public_result.consent.accepted_count }} / {{ view.public_result.consent.total }} 人已接受</span></div>
+  <p class="muted">三种视角只是透明的计算方式，不代表绝对公平。最终结果必须由每个人亲自选择。</p>
+  {% if view.public_result.candidates %}<div class="public-candidates">{% for candidate in view.public_result.candidates %}<div class="candidate-result {% if not candidate.feasible %}is-out{% endif %}"><div><strong>{{ candidate.name }}</strong>{% if candidate.dominated %}<span class="tag">dominated</span>{% endif %}</div><span>{% if candidate.feasible %}可行{% else %}不可接受集合之外{% endif %}{% if candidate.conflict_notice %} · {{ candidate.conflict_notice }}{% endif %}</span></div>{% endfor %}</div>{% endif %}
+  {% if view.public_result.public_conditions %}<p class="condition-list">公开条件：{{ view.public_result.public_conditions | join('；') }}</p>{% endif %}
+  {% if view.public_result.status in ['results_ready', 'agreed'] %}<form method="post" action="/ui/rooms/{{ view.room.id }}/participants/{{ view.participant.id }}/consent" class="stack-form consent-form"><label>我对候选的决定<select name="choice"><option value="accept">accept</option><option value="accept_with_public_condition">accept_with_public_condition</option><option value="reject">reject</option></select></label><label>候选 ID<input name="candidate_id" placeholder="例如 yunnan-northwest" required></label><label>可以公开的条件（可选）<input name="public_condition" maxlength="240"></label><button type="submit">记录我的 Consent <span>→</span></button></form>{% else %}<div class="notice"><strong>{{ view.public_result.message }}</strong><p>现在不需要猜测谁是阻碍；先完成自己的合同或复核。</p></div>{% endif %}
+</section>
+<p class="footnote">你的私人合同和个人评价不会出现在公共结果中。MVP 提供逻辑隔离与最小披露，不承诺密码学隐私。</p>
+{% endblock %}

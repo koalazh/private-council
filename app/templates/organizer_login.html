@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Private Council · 组织者登录{% endblock %}
+{% block content %}
+<section class="narrow card">
+  <p class="eyebrow">Organizer</p>
+  <h1>回到你的房间。</h1>
+  <form method="post" action="/ui/organizer-login" class="stack-form">
+    <label>Room ID<input name="room_id" required></label>
+    <label>组织者入口码<input name="token" required></label>
+    <button type="submit">进入房间 <span>→</span></button>
+  </form>
+</section>
+{% endblock %}

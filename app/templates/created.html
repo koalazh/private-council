@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Private Council · 房间已创建{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">Room created</p>
+  <h1>房间已经准备好。</h1>
+  <p class="lede">请把每个参与者的邀请码单独交给本人。邀请码只在这里显示，Private Council 不会把它当作 Hermes API key。</p>
+</section>
+<section class="card invite-card">
+  <div class="invite-row"><span>组织者入口</span><code>{{ created.organizer_token }}</code><a href="/ui/rooms/{{ created.room_id }}/organizer">打开组织者页面 →</a></div>
+  {% for participant in created.participants %}
+  <div class="invite-row"><span>{{ participant.display_name }}</span><code>{{ participant.invite_token }}</code><a href="/ui/join/{{ created.room_id }}">参与者登录 →</a></div>
+  {% endfor %}
+</section>
+<section class="notice"><strong>下一步</strong><p>每个人打开自己的入口，编辑并确认私人合同。组织者只有在四份合同都确认后才能发起第一轮评价。</p></section>
+{% endblock %}

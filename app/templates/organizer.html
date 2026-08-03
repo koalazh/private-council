@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Private Council · 组织者{% endblock %}
+{% block content %}
+<section class="page-heading split-heading">
+  <div><p class="eyebrow">Organizer view</p><h1>{{ snapshot.room.question }}</h1><p class="muted">{{ snapshot.room.dates.start }} — {{ snapshot.room.dates.end }} · {{ snapshot.room.departure_city }}</p></div>
+  <span class="status status-{{ snapshot.room.status }}">{{ snapshot.room.status }}</span>
+</section>
+<section class="card action-card">
+  <div><strong>当前阶段</strong><p class="muted">{{ snapshot.public_result.message }}</p></div>
+  <form method="post" action="/ui/rooms/{{ snapshot.room.id }}/evaluate"><button {% if snapshot.room.evaluation_round >= snapshot.room.max_evaluation_rounds %}disabled{% endif %}>发起第 {{ snapshot.room.evaluation_round + 1 }} 轮评价 <span>→</span></button></form>
+</section>
+<section class="grid-two">
+  <div class="card">
+    <p class="eyebrow">People</p><h2>参与者状态</h2>
+    <div class="people-list">{% for participant in snapshot.participants %}<div class="person-row"><span><strong>{{ participant.display_name }}</strong><small>{% if participant.contract_confirmed %}合同已确认{% else %}等待合同确认{% endif %}</small></span><span class="consent-pill">{% if participant.consent %}{{ participant.consent.choice }}{% else %}未 Consent{% endif %}</span></div>{% endfor %}</div>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Candidates</p><h2>候选方案</h2>
+    {% for candidate in snapshot.candidates %}<div class="candidate-line"><strong>{{ candidate.name }}</strong><span>¥{{ candidate.estimated_cost.min }}–{{ candidate.estimated_cost.max }}</span></div>{% endfor %}
+  </div>
+</section>
+<section class="card result-card">
+  <div class="section-head"><div><p class="eyebrow">Public result</p><h2>三种透明视角</h2></div><span class="muted">不代表绝对公平</span></div>
+  <div class="views-grid"><div><small>Protect the Floor</small><p>最大化所有人中最低的接受等级</p><strong>{% for name in snapshot.public_result.views.protect_the_floor %}{{ name }}{% if not loop.last %} · {% endif %}{% else %}—{% endfor %}</strong></div><div><small>Balance the Burden</small><p>在最低等级相同前提下减少差距</p><strong>{% for name in snapshot.public_result.views.balance_the_burden %}{{ name }}{% if not loop.last %} · {% endif %}{% else %}—{% endfor %}</strong></div><div><small>Maximize Acceptance</small><p>在没有 reject 时最大化总接受等级</p><strong>{% for name in snapshot.public_result.views.maximize_acceptance %}{{ name }}{% if not loop.last %} · {% endif %}{% else %}—{% endfor %}</strong></div></div>
+  {% if snapshot.public_result.candidates %}<div class="public-candidates">{% for candidate in snapshot.public_result.candidates %}<div class="candidate-result {% if not candidate.feasible %}is-out{% endif %}"><div><strong>{{ candidate.name }}</strong>{% if candidate.dominated %}<span class="tag">dominated</span>{% endif %}</div><span>{% if candidate.feasible %}可行{% else %}未进入可接受集合{% endif %}{% if candidate.conflict_notice %} · {{ candidate.conflict_notice }}{% endif %}</span></div>{% endfor %}</div>{% endif %}
+  {% if snapshot.public_result.public_conditions %}<p class="condition-list">公开条件：{{ snapshot.public_result.public_conditions | join('；') }}</p>{% endif %}
+  <p class="consent-count">已完成 Consent：{{ snapshot.public_result.consent.accepted_count }} / {{ snapshot.public_result.consent.total }}</p>
+</section>
+<section class="card danger-card"><div><strong>删除房间</strong><p class="muted">删除后应用侧房间、合同、评价和候选不可继续读取。</p></div><form method="post" action="/ui/rooms/{{ snapshot.room.id }}/delete"><button class="secondary danger">删除 Room</button></form></section>
+<p class="footnote">组织者可以看到公共结果和 Consent 状态，但不能通过此页面读取参与者的私人合同、私人值或原始评价。</p>
+{% endblock %}

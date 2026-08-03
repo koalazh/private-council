@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Private Council · 从真实偏好开始{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">4 people · 1 decision · 0 group chat pressure</p>
+  <h1>让每个人私下说出<br>真正需要的旅行。</h1>
+  <p class="lede">Private Council 让每位参与者把偏好、硬约束和可以公开的取舍交给自己的私人协商伙伴，再只交换有限的结构化结果。</p>
+  <div class="principles">
+    <div><span>01</span><strong>私人表达</strong><p>预算、身体和家庭原因不必向群里解释。</p></div>
+    <div><span>02</span><strong>有限评价</strong><p>最多两轮，整批候选一次发送，不反复试探底线。</p></div>
+    <div><span>03</span><strong>真人决定</strong><p>最终结果只能由每个人亲自确认。</p></div>
+  </div>
+</section>
+<section class="card create-card">
+  <div>
+    <p class="eyebrow">开始一个旅行房间</p>
+    <h2>2026 国庆，四个人从深圳出发</h2>
+    <p class="muted">创建后会得到一个组织者入口，以及四个一次性参与者邀请码。</p>
+  </div>
+  <form method="post" action="/ui/create" class="stack-form">
+    <label>你们要决定什么？<input name="question" value="2026 国庆四人从深圳去哪里" maxlength="240"></label>
+    <button type="submit">创建私人房间 <span>→</span></button>
+  </form>
+</section>
+<p class="footnote">MVP 只提供逻辑隔离和最小披露，不承诺平台运营者、操作系统管理员或其他本地高权限主体无法访问数据。</p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Private Council · 参与者入口{% endblock %}
+{% block content %}
+<section class="narrow card">
+  <p class="eyebrow">Participant</p>
+  <h1>进入你的私人空间。</h1>
+  <p class="muted">选择自己的名字，再输入组织者单独交给你的邀请码。</p>
+  <form method="post" action="/ui/join" class="stack-form">
+    <input type="hidden" name="room_id" value="{{ room_id }}">
+    <label>你是谁？<select name="participant_id" required>{% for participant in participants %}<option value="{{ participant.id }}">{{ participant.display_name }}</option>{% endfor %}</select></label>
+    <label>邀请码<input name="token" required></label>
+    <button type="submit">进入私人空间 <span>→</span></button>
+  </form>
+</section>
+{% endblock %}

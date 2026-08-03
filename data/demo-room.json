@@ -1,0 +1,21 @@
+{
+  "purpose": "Private Council MVP four-person pilot fixture",
+  "question": "2026 国庆四人从深圳去哪里",
+  "dates": {
+    "start": "2026-10-01",
+    "end": "2026-10-07"
+  },
+  "departure_city": "深圳",
+  "participants": [
+    {"display_name": "参与者 A", "profile_name": "participant-a"},
+    {"display_name": "参与者 B", "profile_name": "participant-b"},
+    {"display_name": "参与者 C", "profile_name": "participant-c"},
+    {"display_name": "参与者 D", "profile_name": "participant-d"}
+  ],
+  "candidates": [
+    "yunnan-northwest",
+    "western-sichuan",
+    "gansu-south"
+  ],
+  "note": "This file contains no room IDs, invite tokens, private values, or model credentials. Create a fresh room from the UI or POST /api/rooms."
+}
